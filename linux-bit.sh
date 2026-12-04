@@ -44,6 +44,14 @@ curl -fsSL https://raw.githubusercontent.com/ahmed3mar/bit/main/install.sh | sh
 export PATH="$HOME/.local/bin:$HOME/bin:/usr/local/bin:$PATH"
 [[ -n "${GITHUB_PATH:-}" ]] && echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
+echo "### Install the browser (bit browser) ###"
+# The agents' `bit browser` runs a headless Chrome: an installed one, else bit downloads Google's into
+# ~/.bit/browsers with the system libraries it lacks (through the runner's passwordless sudo).
+# Here, so a task's first page doesn't wait; through a server of its own, stopped after: the worker
+# runs its own. Not fatal: a bit without the command (before 0.0.9) just has no browser.
+if bit server start >/dev/null && bit browser install; then :; else echo "No browser for the agents"; fi
+bit server stop >/dev/null 2>&1 || true
+
 if [[ -n "${E2E_POOL_TOKEN:-}" ]]; then
   echo "### Start e2e worker ###"
   # @marbit/* lives on the private registry. The literal ${NPM_TOKEN} is expanded
